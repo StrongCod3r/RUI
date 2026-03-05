@@ -22,9 +22,9 @@ public class Button : VisualElement
         CornerRadius.Value = 10;
         Padding.Value = new Thickness(14, 10);
 
-        Track(Text);
-        Track(FontSize);
-        Track(Foreground);
+        TrackLayout(Text);
+        TrackLayout(FontSize);
+        TrackPaint(Foreground);
     }
 
     public override void Measure(in Size availableSize)

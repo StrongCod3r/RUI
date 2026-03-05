@@ -13,9 +13,9 @@ public class TextBlock : VisualElement
 
     public TextBlock()
     {
-        Track(Text);
-        Track(FontSize);
-        Track(Foreground);
+        TrackLayout(Text);
+        TrackLayout(FontSize);
+        TrackPaint(Foreground);
     }
 
     public override void Measure(in Size availableSize)

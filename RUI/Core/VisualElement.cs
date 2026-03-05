@@ -21,19 +21,21 @@ public abstract class VisualElement : IDisposable
     public ReactiveProperty<CornerRadius> CornerRadius { get; } = new(new CornerRadius(0));
 
     public SKRect Bounds { get; private set; }
+    public bool NeedsLayout { get; private set; } = true;
+    public bool NeedsPaint { get; private set; } = true;
     public IObservable<Unit> WhenInvalidated => _invalidated;
     public Panel? Parent { get; internal set; }
 
     protected VisualElement()
     {
-        Track(IsVisible);
-        Track(IsEnabled);
-        Track(Width);
-        Track(Height);
-        Track(Margin);
-        Track(Padding);
-        Track(Background);
-        Track(CornerRadius);
+        TrackPaint(IsVisible);
+        TrackPaint(IsEnabled);
+        TrackLayout(Width);
+        TrackLayout(Height);
+        TrackLayout(Margin);
+        TrackLayout(Padding);
+        TrackPaint(Background);
+        TrackPaint(CornerRadius);
     }
 
     public virtual void Measure(in Size availableSize)
@@ -76,15 +78,54 @@ public abstract class VisualElement : IDisposable
 
     protected void Invalidate()
     {
-        _invalidated.OnNext(Unit.Default);
-        Parent?.NotifyChildInvalidated();
+        MarkNeedsLayout();
     }
 
-    internal void NotifyChildInvalidated() => Invalidate();
+    protected void MarkNeedsLayout()
+    {
+        var wasDirty = NeedsLayout && NeedsPaint;
+        NeedsLayout = true;
+        NeedsPaint = true;
+
+        if (wasDirty)
+            return;
+
+        _invalidated.OnNext(Unit.Default);
+        Parent?.NotifyChildNeedsLayout();
+    }
+
+    protected void MarkNeedsPaint()
+    {
+        if (NeedsPaint)
+            return;
+
+        NeedsPaint = true;
+        _invalidated.OnNext(Unit.Default);
+        Parent?.NotifyChildNeedsPaint();
+    }
+
+    internal void NotifyChildNeedsLayout() => MarkNeedsLayout();
+    internal void NotifyChildNeedsPaint() => MarkNeedsPaint();
 
     protected void Track<T>(ReactiveProperty<T> property)
     {
-        RegisterDisposable(property.Changed.Subscribe(_ => Invalidate()));
+        TrackLayout(property);
+    }
+
+    protected void TrackLayout<T>(ReactiveProperty<T> property)
+    {
+        RegisterDisposable(property.Changed.Subscribe(_ => MarkNeedsLayout()));
+    }
+
+    protected void TrackPaint<T>(ReactiveProperty<T> property)
+    {
+        RegisterDisposable(property.Changed.Subscribe(_ => MarkNeedsPaint()));
+    }
+
+    internal virtual void ResetDirtyFlags()
+    {
+        NeedsLayout = false;
+        NeedsPaint = false;
     }
 
     public void Dispose()

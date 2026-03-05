@@ -12,7 +12,7 @@ public class Panel : VisualElement
         ArgumentNullException.ThrowIfNull(child);
         child.Parent = this;
         Children.Add(child);
-        Invalidate();
+        MarkNeedsLayout();
         return this;
     }
 
@@ -39,5 +39,12 @@ public class Panel : VisualElement
         }
 
         return base.HandlePointerDown(x, y);
+    }
+
+    internal override void ResetDirtyFlags()
+    {
+        base.ResetDirtyFlags();
+        foreach (var child in Children)
+            child.ResetDirtyFlags();
     }
 }
