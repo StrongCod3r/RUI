@@ -14,6 +14,12 @@ public static class UIUpdateQueue
     private static readonly Dictionary<VisualElement, List<Action>> _batchedUpdates = new();
     private static readonly object _lock = new();
     private static bool _isProcessing = false;
+    private static Action? _onUpdatesProcessed;
+
+    public static void SetOnUpdatesProcessed(Action callback)
+    {
+        _onUpdatesProcessed = callback;
+    }
 
     /// <summary>
     /// Encola una acción de UI para ejecutarse después del render loop (sin batching)
@@ -131,7 +137,7 @@ public static class UIUpdateQueue
 
         if (hadUpdates)
         {
-            UIApplication.Current?.Tree.MarkNeedsRender();
+            _onUpdatesProcessed?.Invoke();
         }
     }
 

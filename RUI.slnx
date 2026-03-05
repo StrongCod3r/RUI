@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="RUI.Sample/RUI.Sample.csproj" />
   <Project Path="RUI/RUI.csproj" />
 </Solution>

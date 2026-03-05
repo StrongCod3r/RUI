@@ -18,12 +18,12 @@ public readonly struct Size(float width, float height)
 
     public static Size operator +(Size a, Size b)
     {
-        return new Size(a.Width + b.Height, a.Width + b.Height);
+        return new Size(a.Width + b.Width, a.Height + b.Height);
     }
 
     public static Size operator -(Size a, Size b)
     {
-        return new Size(a.Width - b.Height, a.Width - b.Height);
+        return new Size(a.Width - b.Width, a.Height - b.Height);
     }
 
     public static implicit operator Size(float size)
