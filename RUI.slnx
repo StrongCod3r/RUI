@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="BenchmarkSuite1/BenchmarkSuite1.csproj" />
   <Project Path="RUI.Sample/RUI.Sample.csproj" />
+  <Project Path="RUI.TrackGenerator/RUI.TrackGenerator.csproj" />
   <Project Path="RUI/RUI.csproj" />
 </Solution>

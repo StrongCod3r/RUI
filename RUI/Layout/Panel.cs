@@ -10,6 +10,8 @@ public class Panel : VisualElement
     public Panel Add(VisualElement child)
     {
         ArgumentNullException.ThrowIfNull(child);
+        EnsureGeneratedTrackingInitialized();
+        child.EnsureGeneratedTrackingInitialized();
         child.Parent = this;
         Children.Add(child);
         MarkNeedsLayout();

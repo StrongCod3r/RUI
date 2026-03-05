@@ -10,14 +10,30 @@ public abstract class VisualElement : IDisposable
 {
     private readonly CompositeDisposable _subscriptions = new();
     private readonly Subject<Unit> _invalidated = new();
+    private bool _generatedTrackingInitialized;
 
+    [PaintProperty]
     public ReactiveProperty<bool> IsVisible { get; } = new(true);
+
+    [PaintProperty]
     public ReactiveProperty<bool> IsEnabled { get; } = new(true);
+
+    [LayoutProperty]
     public ReactiveProperty<float?> Width { get; } = new(null);
+
+    [LayoutProperty]
     public ReactiveProperty<float?> Height { get; } = new(null);
+
+    [LayoutProperty]
     public ReactiveProperty<Thickness> Margin { get; } = new(new Thickness(0));
+
+    [LayoutProperty]
     public ReactiveProperty<Thickness> Padding { get; } = new(new Thickness(0));
+
+    [PaintProperty]
     public ReactiveProperty<SKColor> Background { get; } = new(SKColors.Transparent);
+
+    [PaintProperty]
     public ReactiveProperty<CornerRadius> CornerRadius { get; } = new(new CornerRadius(0));
 
     public SKRect Bounds { get; private set; }
@@ -120,6 +136,19 @@ public abstract class VisualElement : IDisposable
     protected void TrackPaint<T>(ReactiveProperty<T> property)
     {
         RegisterDisposable(property.Changed.Subscribe(_ => MarkNeedsPaint()));
+    }
+
+    internal void TrackGeneratedLayout<T>(ReactiveProperty<T> property) => TrackLayout(property);
+
+    internal void TrackGeneratedPaint<T>(ReactiveProperty<T> property) => TrackPaint(property);
+
+    internal void EnsureGeneratedTrackingInitialized()
+    {
+        if (_generatedTrackingInitialized)
+            return;
+
+        _generatedTrackingInitialized = true;
+        GeneratedTrackRegistry.Apply(this);
     }
 
     internal virtual void ResetDirtyFlags()

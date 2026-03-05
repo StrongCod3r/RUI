@@ -18,6 +18,7 @@ public sealed class UIRoot : IDisposable
     public UIRoot(Panel root)
     {
         Root = root;
+        Root.EnsureGeneratedTrackingInitialized();
         _subscriptions.Add(root.WhenInvalidated.Subscribe(_ => _renderRequested.OnNext(Unit.Default)));
     }
 

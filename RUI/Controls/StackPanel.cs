@@ -12,14 +12,12 @@ public enum Orientation
 
 public class StackPanel : Panel
 {
+    [LayoutProperty]
     public ReactiveProperty<Orientation> Orientation { get; } = new(Controls.Orientation.Vertical);
+
+    [LayoutProperty]
     public ReactiveProperty<float> Spacing { get; } = new(8f);
 
-    public StackPanel()
-    {
-        Track(Orientation);
-        Track(Spacing);
-    }
 
     public override void Measure(in Size availableSize)
     {

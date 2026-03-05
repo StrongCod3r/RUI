@@ -10,8 +10,13 @@ public class Button : VisualElement
 {
     private readonly Subject<Unit> _clickSubject = new();
 
+    [LayoutProperty]
     public ReactiveProperty<string> Text { get; } = new("Button");
+
+    [LayoutProperty]
     public ReactiveProperty<float> FontSize { get; } = new(16f);
+
+    [PaintProperty]
     public ReactiveProperty<SKColor> Foreground { get; } = new(SKColors.White);
 
     public IObservable<Unit> Clicked => _clickSubject;
@@ -21,10 +26,6 @@ public class Button : VisualElement
         Background.Value = SKColor.Parse("#2563EB");
         CornerRadius.Value = 10;
         Padding.Value = new Thickness(14, 10);
-
-        TrackLayout(Text);
-        TrackLayout(FontSize);
-        TrackPaint(Foreground);
     }
 
     public override void Measure(in Size availableSize)

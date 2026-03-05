@@ -7,15 +7,17 @@ namespace RUI.Controls;
 
 public class TextBlock : VisualElement
 {
+    [LayoutProperty]
     public ReactiveProperty<string> Text { get; } = new(string.Empty);
+
+    [LayoutProperty]
     public ReactiveProperty<float> FontSize { get; } = new(16f);
+
+    [PaintProperty]
     public ReactiveProperty<SKColor> Foreground { get; } = new(SKColors.White);
 
     public TextBlock()
     {
-        TrackLayout(Text);
-        TrackLayout(FontSize);
-        TrackPaint(Foreground);
     }
 
     public override void Measure(in Size availableSize)
